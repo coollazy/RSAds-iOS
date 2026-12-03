@@ -1,6 +1,6 @@
 # RSAds iOS SDK
 
-在自己的 iOS App 播放你在 [RSAds](https://rsads.venwu.com) 上傳的廣告。iOS 15 以上，支援 SwiftUI 和 UIKit，GIF、動態 WebP 動畫會動（WebP 0.1.3 起）。
+在自己的 iOS App 播放你在 [RSAds](https://rsads.venwu.com) 上傳的廣告。iOS 15 以上，支援 SwiftUI 和 UIKit，GIF、動態 WebP 動畫會動（WebP 0.1.3 起），0.2.0 起支援影片素材（MP4）。
 
 ## 安裝（Swift Package Manager）
 
@@ -13,7 +13,7 @@ https://github.com/coollazy/RSAds-iOS
 或寫在 `Package.swift`：
 
 ```swift
-.package(url: "https://github.com/coollazy/RSAds-iOS", from: "0.1.3")
+.package(url: "https://github.com/coollazy/RSAds-iOS", from: "0.2.0")
 ```
 
 ## 使用
@@ -47,6 +47,18 @@ slot.reload()
 - 曝光：每一則都要版位至少一半在畫面上、連續 1 秒才算一次
 - 點擊：用系統瀏覽器開啟廣告網址，點擊數由平台記錄
 - 版位右上角會自動顯示「廣告」小標（0.1.1 起），不用自己加
+
+## 影片素材（0.2.0 起）
+
+在 [RSAds](https://rsads.venwu.com) 上傳的影片廣告（H.264 MP4、沒有聲音），App 程式不用改，升到 0.2.0 就會播。
+
+- 靜音循環播放：影片一律靜音、播完從頭接著播
+- 先顯示備用圖：影片素材都附一張備用圖。版位先顯示備用圖（跟圖片一樣載好才出現版位和「廣告」小標），影片第一格出來才蓋上去；影片載不到、播不了就一直停在備用圖
+- 不碰 `AVAudioSession`：SDK 不會改 App 的 audio session 設定，也不會打斷使用者正在聽的音樂（平台只收沒有聲音軌的影片）
+- 版位不到一半在畫面上、App 進背景時暫停，回來續播
+- 點擊、曝光、輪播規則跟圖片一樣
+- 舊版（0.1.x）不會拿到影片，平台會改給備用圖，照樣播得出來
+- `RSItem` 多了 `type`、`video`、`poster`、`videoWidth`、`videoHeight`（都是選填）和 `isVideo`
 
 ## 版本
 
