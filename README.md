@@ -1,6 +1,6 @@
 # RSAds iOS SDK
 
-在自己的 iOS App 播放你在 [RSAds](https://rsads.venwu.com) 上傳的廣告。iOS 15 以上，支援 SwiftUI 和 UIKit，GIF、動態 WebP 動畫會動（WebP 0.1.3 起），0.2.0 起支援影片素材（MP4）。
+在自己的 iOS App 播放你在 [RSAds](https://rsads.venwu.com) 上傳的廣告。iOS 15 以上，支援 SwiftUI 和 UIKit，GIF、動態 WebP 動畫會動（WebP 0.1.3 起），0.2.0 起支援影片素材（MP4），0.2.1 起輪播換下一則有交叉淡化、低數據模式只顯示備用圖、附隱私清單。
 
 ## 安裝（Swift Package Manager）
 
@@ -13,7 +13,7 @@ https://github.com/coollazy/RSAds-iOS
 或寫在 `Package.swift`：
 
 ```swift
-.package(url: "https://github.com/coollazy/RSAds-iOS", from: "0.2.0")
+.package(url: "https://github.com/coollazy/RSAds-iOS", from: "0.2.1")
 ```
 
 ## 使用
@@ -47,6 +47,7 @@ slot.reload()
 - 曝光：每一則都要版位至少一半在畫面上、連續 1 秒才算一次
 - 點擊：用系統瀏覽器開啟廣告網址，點擊數由平台記錄
 - 版位右上角會自動顯示「廣告」小標（0.1.1 起），不用自己加
+- 輪播淡化（0.2.1 起）：換下一則時新的約 0.3 秒淡入蓋過舊的，中間不閃白，版位大小不變；第一次出現、收起來不加動畫。系統開了「減少動態效果」時直接換。淡化中點到的就是新的那則，曝光從換上那一刻起算
 
 ## 影片素材（0.2.0 起）
 
@@ -58,7 +59,24 @@ slot.reload()
 - 版位不到一半在畫面上、App 進背景時暫停，回來續播
 - 點擊、曝光、輪播規則跟圖片一樣
 - 舊版（0.1.x）不會拿到影片，平台會改給備用圖，照樣播得出來
+- 省流量（0.2.1 起）：使用者在系統設定開了「低數據模式」時，影片素材只顯示備用圖、不下載影片；曝光、點擊、輪播照常。只是用行動網路不算，照常播影片
 - `RSItem` 多了 `type`、`video`、`poster`、`videoWidth`、`videoHeight`（都是選填）和 `isVideo`
+
+## 隱私清單（0.2.1 起）
+
+XCFramework 裡附了 `PrivacyInfo.xcprivacy`，Xcode 產生 App 的隱私報告時會自動算進去：
+
+- 不追蹤（NSPrivacyTracking＝否、沒有追蹤網域）；不讀 IDFA／IDFV 或任何裝置識別碼，不需要為了 RSAds 跳 App Tracking Transparency 詢問
+- 收集「廣告資料」（曝光、點擊次數），不連結使用者身分、不用於追蹤；用途是開發者自己的廣告、分析
+- 沒有用到需要理由的 API
+
+送審時 App Store Connect「App 隱私權」問卷，RSAds 這部分這樣勾（App 自己或其他 SDK 收的資料另外加）：
+
+1. 是否從此 App 收集資料 → **是**
+2. 資料類型 → **用量資料 → 廣告資料**（只勾這一項）
+3. 用途 → **開發者的廣告或行銷**、**分析**（不要勾第三方廣告：每個帳號的廣告只播在自己登記的 App）
+4. 與使用者身分連結 → **否**
+5. 用於追蹤 → **否**
 
 ## 版本
 
