@@ -1,6 +1,6 @@
 # RSAds iOS SDK
 
-在自己的 iOS App 播放你在 [RSAds](https://rsads.venwu.com) 上傳的廣告。iOS 15 以上，支援 SwiftUI 和 UIKit，GIF、動態 WebP 動畫會動（WebP 0.1.3 起），0.2.0 起支援影片素材（MP4），0.2.1 起輪播換下一則有交叉淡化、低數據模式只顯示備用圖、附隱私清單。
+在自己的 iOS App 播放你在 [RSAds](https://rsads.venwu.com) 上傳的廣告。iOS 15 以上，支援 SwiftUI 和 UIKit，GIF、動態 WebP 動畫會動（WebP 0.1.3 起），0.2.0 起支援影片素材（MP4），0.2.1 起輪播換下一則有交叉淡化、低數據模式只顯示備用圖、附隱私清單，0.3.0 起測試流量（TestFlight、Xcode 直接裝、模擬器）另外記、不混進正式數字。
 
 ## 安裝（Swift Package Manager）
 
@@ -13,7 +13,7 @@ https://github.com/coollazy/RSAds-iOS
 或寫在 `Package.swift`：
 
 ```swift
-.package(url: "https://github.com/coollazy/RSAds-iOS", from: "0.2.1")
+.package(url: "https://github.com/coollazy/RSAds-iOS", from: "0.3.0")
 ```
 
 ## 使用
@@ -61,6 +61,26 @@ slot.reload()
 - 舊版（0.1.x）不會拿到影片，平台會改給備用圖，照樣播得出來
 - 省流量（0.2.1 起）：使用者在系統設定開了「低數據模式」時，影片素材只顯示備用圖、不下載影片；曝光、點擊、輪播照常。只是用行動網路不算，照常播影片
 - `RSItem` 多了 `type`、`video`、`poster`、`videoWidth`、`videoHeight`（都是選填）和 `isVideo`
+
+## 測試流量（0.3.0 起）
+
+平台把曝光、點擊分成「正式」和「測試」兩邊記，後台報表分開顯示，開發、測試時看到的廣告不會灌進正式數字。
+
+- **只有從 App Store 下載安裝的算正式**；TestFlight、用 Xcode 直接裝到手機（含 Ad Hoc、企業版）、模擬器都算測試
+- SDK 執行時自己判斷安裝來源，App 不用寫任何東西（不是看 `#if DEBUG`）。判斷順序：模擬器 → App 裡有 `embedded.mobileprovision` → iOS 16 以上用 StoreKit 2 `AppTransaction` 的 `environment`（最多等 3 秒）→ 退回看 `appStoreReceiptURL` 是不是 `sandboxReceipt`。都判斷不出來時算正式，避免把真的使用者算成測試
+- 整個 App 只判斷一次；`RSAds.start` 時在背景開始判斷。測試時 SDK 拿廣告、曝光、點擊的網址會加 `env=t`
+- 舊版 SDK（0.2.1 以前）不帶這個標記，全部算正式
+
+想自己指定（例如在模擬器上看正式的樣子，或把某個內部版本整個當測試）：
+
+```swift
+RSAds.start(appID: "app-xxxxxxxxxxxx", traffic: .production) // 一律正式；.test 一律測試；預設 .automatic 自動判斷
+let isTest = await RSAds.isTestTraffic()                      // 目前算不算測試
+```
+
+`start(appID:baseURL:traffic:)` 的 `baseURL` 平常不用給。
+
+隱私清單不用改：`env=t` 只說明「這是不是測試安裝」，不帶任何裝置識別碼或個人資料；判斷用的 `AppTransaction`、`appStoreReceiptURL`、看 App 裡有沒有 `embedded.mobileprovision` 都不是 Apple 列為「需要理由的 API」，所以 0.3.0 的 `PrivacyInfo.xcprivacy` 跟 0.2.1 一樣，App Store Connect 的問卷也照下面勾，不用改。
 
 ## 隱私清單（0.2.1 起）
 
