@@ -10,8 +10,8 @@ let package = Package(
     targets: [
         .binaryTarget(
             name: "RSAds",
-            url: "https://github.com/coollazy/RSAds-iOS/releases/download/0.3.0/RSAds.xcframework.zip",
-            checksum: "b5e3a47b50714cf0d026299b9d72e8727442b55115feaf4681486fb501ff8ae8"
+            url: "https://github.com/coollazy/RSAds-iOS/releases/download/0.4.0/RSAds.xcframework.zip",
+            checksum: "ebafc4c72c63f7dae82341a6103f0266ebaf29a4e5e5374f391bb746596051b7"
         ),
     ]
 )

@@ -1,6 +1,6 @@
 # RSAds iOS SDK
 
-在自己的 iOS App 播放你在 [RSAds](https://rsads.venwu.com) 上傳的廣告。iOS 15 以上，支援 SwiftUI 和 UIKit，GIF、動態 WebP 動畫會動（WebP 0.1.3 起），0.2.0 起支援影片素材（MP4），0.2.1 起輪播換下一則有交叉淡化、低數據模式只顯示備用圖、附隱私清單，0.3.0 起測試流量（TestFlight、Xcode 直接裝、模擬器）另外記、不混進正式數字。
+在自己的 iOS App 播放你在 [RSAds](https://rsads.venwu.com) 上傳的廣告。iOS 15 以上，支援 SwiftUI 和 UIKit，GIF、動態 WebP 動畫會動（WebP 0.1.3 起），0.2.0 起支援影片素材（MP4），0.2.1 起輪播換下一則有交叉淡化、低數據模式只顯示備用圖、附隱私清單，0.3.0 起測試流量（TestFlight、Xcode 直接裝、模擬器）另外記、不混進正式數字，0.4.0 起播影片廣告不會暫停使用者正在聽的音樂。
 
 ## 安裝（Swift Package Manager）
 
@@ -13,7 +13,7 @@ https://github.com/coollazy/RSAds-iOS
 或寫在 `Package.swift`：
 
 ```swift
-.package(url: "https://github.com/coollazy/RSAds-iOS", from: "0.3.0")
+.package(url: "https://github.com/coollazy/RSAds-iOS", from: "0.4.0")
 ```
 
 ## 使用
@@ -55,12 +55,25 @@ slot.reload()
 
 - 靜音循環播放：影片一律靜音、播完從頭接著播
 - 先顯示備用圖：影片素材都附一張備用圖。版位先顯示備用圖（跟圖片一樣載好才出現版位和「廣告」小標），影片第一格出來才蓋上去；影片載不到、播不了就一直停在備用圖
-- 不碰 `AVAudioSession`：SDK 不會改 App 的 audio session 設定，也不會打斷使用者正在聽的音樂（平台只收沒有聲音軌的影片）
+- 聲音：平台只收沒有聲音軌的影片，播放一律靜音。0.2.0～0.3.0 完全不碰 `AVAudioSession`，但 App 還是 iOS 預設聲音模式時，影片一播會暫停使用者正在聽的音樂；0.4.0 起修好，見下面「聲音」
 - 版位不到一半在畫面上、App 進背景時暫停，回來續播
 - 點擊、曝光、輪播規則跟圖片一樣
 - 舊版（0.1.x）不會拿到影片，平台會改給備用圖，照樣播得出來
 - 省流量（0.2.1 起）：使用者在系統設定開了「低數據模式」時，影片素材只顯示備用圖、不下載影片；曝光、點擊、輪播照常。只是用行動網路不算，照常播影片
 - `RSItem` 多了 `type`、`video`、`poster`、`videoWidth`、`videoHeight`（都是選填）和 `isVideo`
+
+## 聲音（0.4.0 起）
+
+廣告影片一律靜音，但 iOS 的播放器一播就會啟用 App 的 audio session；App 還是 iOS 預設的聲音模式（`soloAmbient`）時，這會把使用者正在聽的音樂、Podcast（例如 Spotify）暫停。0.4.0 起 SDK 這樣處理：
+
+- App 還是 iOS 預設聲音模式時，SDK 在播影片前把 category 切成 `ambient`（可以跟其他 App 的聲音混在一起，一樣遵守靜音鍵），不會暫停使用者正在聽的音樂。切過去就不切回來
+- App 自己設過 category（例如 `playback`、`playAndRecord`、`ambient`）的，SDK 一律不動
+- 只有播影片廣告時才會處理，只放圖片廣告的 App 完全不受影響
+- 想完全自己管 audio session：在第一個廣告出現前設
+
+```swift
+RSAds.managesAudioSession = false // 預設 true；false 時 SDK 完全不碰 AVAudioSession
+```
 
 ## 測試流量（0.3.0 起）
 
