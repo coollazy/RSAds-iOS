@@ -1,6 +1,6 @@
 # RSAds iOS SDK
 
-在自己的 iOS App 播放你在 [RSAds](https://rsads.venwu.com) 上傳的廣告。iOS 15 以上，支援 SwiftUI 和 UIKit，GIF、動態 WebP 動畫會動（WebP 0.1.3 起），0.2.0 起支援影片素材（MP4），0.2.1 起輪播換下一則有交叉淡化、低數據模式只顯示備用圖、附隱私清單，0.3.0 起測試流量（TestFlight、Xcode 直接裝、模擬器）另外記、不混進正式數字，0.4.0 起播影片廣告不會暫停使用者正在聽的音樂，0.5.0 起版位被重建時接著播同一則。
+在自己的 iOS App 播放你在 [RSAds](https://rsads.venwu.com) 上傳的廣告。iOS 15 以上，支援 SwiftUI 和 UIKit，GIF、動態 WebP 動畫會動（WebP 0.1.3 起），0.2.0 起支援影片素材（MP4），0.2.1 起輪播換下一則有交叉淡化、低數據模式只顯示備用圖、附隱私清單，0.3.0 起測試流量（TestFlight、Xcode 直接裝、模擬器）另外記、不混進正式數字，0.4.0 起播影片廣告不會暫停使用者正在聽的音樂，0.5.0 起版位被重建時接著播同一則，0.5.1 補齊隱私清單。
 
 ## 安裝（Swift Package Manager）
 
@@ -13,7 +13,7 @@ https://github.com/coollazy/RSAds-iOS
 或寫在 `Package.swift`：
 
 ```swift
-.package(url: "https://github.com/coollazy/RSAds-iOS", from: "0.5.0")
+.package(url: "https://github.com/coollazy/RSAds-iOS", from: "0.5.1")
 ```
 
 ## 使用
@@ -94,23 +94,30 @@ let isTest = await RSAds.isTestTraffic()                      // 目前算不算
 
 `start(appID:baseURL:traffic:)` 的 `baseURL` 平常不用給。
 
-隱私清單不用改：`env=t` 只說明「這是不是測試安裝」，不帶任何裝置識別碼或個人資料；判斷用的 `AppTransaction`、`appStoreReceiptURL`、看 App 裡有沒有 `embedded.mobileprovision` 都不是 Apple 列為「需要理由的 API」，所以 0.3.0 的 `PrivacyInfo.xcprivacy` 跟 0.2.1 一樣，App Store Connect 的問卷也照下面勾，不用改。
+跟隱私清單的關係：`env=t` 只說明「這是不是測試安裝」，不帶任何裝置識別碼或個人資料；判斷用的 `AppTransaction`、`appStoreReceiptURL`、看 App 裡有沒有 `embedded.mobileprovision` 都不是 Apple 列為「需要理由的 API」，所以不用為了測試標記另外宣告。
 
 ## 隱私清單（0.2.1 起）
 
 XCFramework 裡附了 `PrivacyInfo.xcprivacy`，Xcode 產生 App 的隱私報告時會自動算進去：
 
 - 不追蹤（NSPrivacyTracking＝否、沒有追蹤網域）；不讀 IDFA／IDFV 或任何裝置識別碼，不需要為了 RSAds 跳 App Tracking Transparency 詢問
-- 收集「廣告資料」（曝光、點擊次數），不連結使用者身分、不用於追蹤；用途是開發者自己的廣告、分析
+- 收集「廣告資料」（曝光、點擊），用途是第三方廣告、開發者自己的廣告、分析。平台上有開發者自己的產品，也有其他品牌的合作商品
+- 收集「概略位置」（0.5.1 起宣告），用途是分析、App 功能（分辨異常流量）。SDK 不讀 GPS、不要求定位權限，是伺服器由連線 IP 推算國家、城市，不拿來投放廣告
+- 兩項都不連結使用者身分、不用於追蹤
+- 平台會逐筆保存 90 天：曝光存時間、廣告、App、IP、電信業者、國家、城市、系統、User-Agent；點擊存時間、廣告、App、每天更換的網路雜湊（不存 IP）、電信業者、國家、系統
 - 沒有用到需要理由的 API
 
 送審時 App Store Connect「App 隱私權」問卷，RSAds 這部分這樣勾（App 自己或其他 SDK 收的資料另外加）：
 
 1. 是否從此 App 收集資料 → **是**
-2. 資料類型 → **用量資料 → 廣告資料**（只勾這一項）
-3. 用途 → **開發者的廣告或行銷**、**分析**（不要勾第三方廣告：每個帳號的廣告只播在自己登記的 App）
-4. 與使用者身分連結 → **否**
-5. 用於追蹤 → **否**
+2. 資料類型 → 勾兩項：**使用狀況資料 → 廣告資料**、**位置 → 概略位置**
+3. 用途
+   - 廣告資料 → **第三方廣告**、**開發者的廣告或行銷**、**分析**
+   - 概略位置 → **分析**、**App 功能**
+4. 與使用者身分連結 → 兩項都 **否**
+5. 用於追蹤 → 兩項都 **否**
+
+0.5.0 以前的清單少寫了第三方廣告和概略位置，但平台收的資料一樣，用舊版的 App 問卷也照上面勾。
 
 ## 版本
 
